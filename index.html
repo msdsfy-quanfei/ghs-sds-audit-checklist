@@ -1,0 +1,539 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>出口化学品 SDS 16 项审单自查卡与 CAS 号在线校验器 | MSDSS® 合规工具箱</title>
+  <meta name="description" content="免费在线校验化学品 CAS 登录号真伪（自动验算最后一位校验码），提供海运/空运出口订舱 SDS/MSDS 标准 16 项交互式审单自查卡与 GHS 9 大危险象形图速查。">
+  <meta name="robots" content="index,follow">
+  <style>
+    :root {
+      --bg: #f6f8fb;
+      --card: #ffffff;
+      --ink: #1e293b;
+      --muted: #64748b;
+      --accent: #e96b56;
+      --accent-dark: #d15540;
+      --ok: #15803d;
+      --ok-bg: #dcfce7;
+      --err: #b91c1c;
+      --err-bg: #fee2e2;
+      --line: #e2e8f0;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", system-ui, sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+      line-height: 1.65;
+    }
+    .hero {
+      background: linear-gradient(135deg, #1e293b 0%, #334155 100%);
+      color: #fff;
+      padding: 44px 20px 38px;
+      border-bottom: 4px solid var(--accent);
+    }
+    .wrap { max-width: 1060px; margin: 0 auto; }
+    .eyebrow {
+      display: inline-block;
+      background: rgba(233, 107, 86, 0.2);
+      border: 1px solid rgba(233, 107, 86, 0.55);
+      color: #ffd7cf;
+      font-size: 13px;
+      font-weight: 600;
+      padding: 4px 12px;
+      border-radius: 999px;
+      margin-bottom: 12px;
+    }
+    h1 { margin: 0 0 10px; font-size: clamp(22px, 3.2vw, 32px); line-height: 1.3; }
+    .hero p { margin: 0 0 20px; color: #cbd5e1; max-width: 780px; font-size: 15px; }
+    .hero-links { display: flex; flex-wrap: wrap; gap: 10px; }
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 9px 16px;
+      border-radius: 8px;
+      font-size: 14px;
+      font-weight: 600;
+      text-decoration: none;
+      transition: all 0.2s ease;
+    }
+    .btn-primary { background: var(--accent); color: #fff; }
+    .btn-primary:hover { background: var(--accent-dark); }
+    .btn-ghost { background: rgba(255,255,255,0.1); color: #fff; border: 1px solid rgba(255,255,255,0.24); }
+    .btn-ghost:hover { background: rgba(255,255,255,0.18); }
+    main { padding: 28px 20px 56px; }
+    .panel {
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      padding: 24px;
+      margin-bottom: 24px;
+      box-shadow: 0 6px 22px rgba(15, 23, 42, 0.04);
+    }
+    h2 { margin: 0 0 8px; font-size: 20px; color: #0f172a; }
+    .sub { margin: 0 0 18px; color: var(--muted); font-size: 14px; }
+    .cas-box { display: flex; flex-wrap: wrap; gap: 10px; }
+    .cas-input {
+      flex: 1 1 260px;
+      padding: 11px 14px;
+      font-size: 15px;
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
+      outline: none;
+    }
+    .cas-input:focus { border-color: var(--accent); box-shadow: 0 0 0 3px rgba(233,107,86,0.15); }
+    .cas-btn {
+      padding: 11px 20px;
+      background: var(--accent);
+      color: #fff;
+      border: none;
+      border-radius: 8px;
+      font-size: 15px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .cas-btn:hover { background: var(--accent-dark); }
+    .cas-result {
+      margin-top: 14px;
+      padding: 14px 16px;
+      border-radius: 10px;
+      font-size: 14.5px;
+      display: none;
+    }
+    .cas-result.valid { display: block; background: var(--ok-bg); color: var(--ok); border: 1px solid #86efac; }
+    .cas-result.invalid { display: block; background: var(--err-bg); color: var(--err); border: 1px solid #fca5a5; }
+    .cas-result a { color: inherit; font-weight: 700; text-decoration: underline; }
+    .quick-chips { margin-top: 12px; display: flex; flex-wrap: wrap; gap: 8px; align-items: center; font-size: 13px; color: var(--muted); }
+    .chip {
+      background: #f1f5f9;
+      border: 1px solid #e2e8f0;
+      border-radius: 999px;
+      padding: 3px 10px;
+      cursor: pointer;
+      color: #334155;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    }
+    .chip:hover { border-color: var(--accent); color: var(--accent); }
+    .progress-bar-wrap {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      background: #f8fafc;
+      border: 1px solid var(--line);
+      padding: 12px 16px;
+      border-radius: 10px;
+      margin-bottom: 16px;
+    }
+    .progress-track { flex: 1; height: 10px; background: #e2e8f0; border-radius: 999px; overflow: hidden; }
+    .progress-fill { height: 100%; width: 0%; background: var(--accent); transition: width 0.25s ease; }
+    .progress-text { font-size: 13.5px; font-weight: 700; color: #334155; white-space: nowrap; }
+    .reset-btn {
+      background: transparent;
+      border: 1px solid #cbd5e1;
+      border-radius: 6px;
+      padding: 4px 10px;
+      font-size: 12.5px;
+      color: #475569;
+      cursor: pointer;
+    }
+    .check-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 12px; }
+    .check-card {
+      display: flex;
+      align-items: flex-start;
+      gap: 11px;
+      padding: 14px;
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      cursor: pointer;
+      background: #fff;
+      transition: border-color 0.2s, background 0.2s;
+    }
+    .check-card:hover { border-color: #cbd5e1; background: #fcfcfd; }
+    .check-card.checked { border-color: #86efac; background: #f0fdf4; }
+    .check-card input { margin-top: 4px; width: 17px; height: 17px; accent-color: var(--ok); flex-shrink: 0; }
+    .check-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px; margin-bottom: 4px; }
+    .sec-badge {
+      background: #fff1ee;
+      color: var(--accent);
+      font-size: 12px;
+      font-weight: 700;
+      padding: 1px 8px;
+      border-radius: 999px;
+    }
+    .en-sub { font-size: 12px; color: var(--muted); }
+    .check-body p { margin: 0; font-size: 13.2px; color: #475569; }
+    .chem-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 10px; }
+    .chem-item {
+      display: block;
+      padding: 11px 14px;
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      text-decoration: none;
+      color: var(--ink);
+      background: #f8fafc;
+      transition: border-color 0.2s, transform 0.15s;
+    }
+    .chem-item:hover { border-color: var(--accent); transform: translateY(-1px); }
+    .chem-item strong { display: block; font-size: 14px; color: #0f172a; }
+    .chem-item span { font-size: 12.5px; color: var(--muted); font-family: ui-monospace, Menlo, monospace; }
+    .guide-list { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 12px; }
+    .guide-card {
+      padding: 16px;
+      border-radius: 10px;
+      border: 1px solid var(--line);
+      background: #fff;
+      text-decoration: none;
+      color: var(--ink);
+    }
+    .guide-card:hover { border-color: var(--accent); }
+    .guide-card h3 { margin: 0 0 6px; font-size: 15.5px; color: var(--accent); }
+    .guide-card p { margin: 0; font-size: 13.2px; color: var(--muted); }
+    footer { text-align: center; padding: 20px; color: var(--muted); font-size: 13px; border-top: 1px solid var(--line); background: #fff; }
+    footer a { color: var(--accent); text-decoration: none; font-weight: 600; }
+  </style>
+</head>
+<body>
+  <header class="hero">
+    <div class="wrap">
+      <span class="eyebrow">MSDSS® 开源出口合规辅助工具</span>
+      <h1>出口化学品 SDS 16 项审单自查卡 &amp; CAS 号校验器</h1>
+      <p>面向外贸单证员、国际危险品货代与化工 EHS 工程师：一键验算 CAS 登录号校验位真伪，并在递交船司/海关审单前逐项核对联合国 GHS 标准 16 项红线，降低退单延误风险。</p>
+      <div class="hero-links">
+        <a class="btn btn-primary" href="https://ghs-msds.cn/msds-search/" target="_blank" rel="noopener">检索 4,700+ 化学品免费 MSDS →</a>
+        <a class="btn btn-ghost" href="https://ghs-msds.cn/msds-knowledge/ghs-classification-and-labeling/" target="_blank" rel="noopener">GHS 9 大象形图与分类详解</a>
+        <a class="btn btn-ghost" href="https://ghs-msds.cn/sds-authoring/" target="_blank" rel="noopener">混合物多语言合规 SDS 定制</a>
+      </div>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <section class="panel" aria-labelledby="cas-tool-heading">
+      <h2 id="cas-tool-heading">1. CAS 登录号校验码在线核验（防手敲错位退单）</h2>
+      <p class="sub">依据美国化学文摘社（CAS）官方校验位算法：从右至左将校验位前的各位数字依次乘以 1、2、3… 求和后对 10 取模，自动识别错位或假号。</p>
+      <div class="cas-box">
+        <input id="casInput" class="cas-input" type="text" placeholder="输入 CAS 号，例如 64-17-5、68-12-2 或 7647-01-0" aria-label="CAS 登录号">
+        <button id="casBtn" class="cas-btn" type="button">立即校验并生成查询入口</button>
+      </div>
+      <div class="quick-chips">
+        <span>高频示例：</span>
+        <button type="button" class="chip" data-cas="64-17-5">乙醇 64-17-5</button>
+        <button type="button" class="chip" data-cas="67-64-1">丙酮 67-64-1</button>
+        <button type="button" class="chip" data-cas="68-12-2">DMF 68-12-2</button>
+        <button type="button" class="chip" data-cas="7647-01-0">盐酸 7647-01-0</button>
+        <button type="button" class="chip" data-cas="64-17-9">错误示例 64-17-9</button>
+      </div>
+      <div id="casResult" class="cas-result" role="status"></div>
+    </section>
+
+    <section class="panel" aria-labelledby="checklist-heading">
+      <h2 id="checklist-heading">2. 海运 / 空运订舱 SDS（MSDS）标准 16 项交互式审单自查卡</h2>
+      <p class="sub">在将 SDS 递交船东审单中心或海关报关前，点击勾选已完成核对的章节（详细章节字段规范可参阅 <a href="https://ghs-msds.cn/msds-knowledge/msds-16-sections/" target="_blank" rel="noopener" style="color:var(--accent);font-weight:600;">标准 MSDS/SDS 16 项完整内容清单</a>）：</p>
+      <div class="progress-bar-wrap">
+        <span id="progressText" class="progress-text">已核对 0 / 16 项（0%）</span>
+        <div class="progress-track"><div id="progressFill" class="progress-fill"></div></div>
+        <button id="resetChecklist" class="reset-btn" type="button">重置勾选</button>
+      </div>
+      <div class="check-grid">
+        <label class="check-card">
+          <input type="checkbox" class="audit-cb" data-sec="1">
+          <div class="check-body">
+            <div class="check-head">
+              <span class="sec-badge">第 1 项</span>
+              <strong>化学品及企业标识</strong>
+              <span class="en-sub">Identification</span>
+            </div>
+            <p>中英文品名须与报关单/提单一致；列明供应商地址及24小时应急电话</p>
+          </div>
+        </label>
+        <label class="check-card">
+          <input type="checkbox" class="audit-cb" data-sec="2">
+          <div class="check-body">
+            <div class="check-head">
+              <span class="sec-badge">第 2 项</span>
+              <strong>危险性概述</strong>
+              <span class="en-sub">Hazard(s) Identification</span>
+            </div>
+            <p>明确GHS物理/健康/环境分类；象形图、信号词、H/P短语自洽</p>
+          </div>
+        </label>
+        <label class="check-card">
+          <input type="checkbox" class="audit-cb" data-sec="3">
+          <div class="check-body">
+            <div class="check-head">
+              <span class="sec-badge">第 3 项</span>
+              <strong>成分/组成信息</strong>
+              <span class="en-sub">Composition / Information on Ingredients</span>
+            </div>
+            <p>纯物质核对CAS号校验位；混合物危害组分齐全且浓度总和可解释至100%</p>
+          </div>
+        </label>
+        <label class="check-card">
+          <input type="checkbox" class="audit-cb" data-sec="4">
+          <div class="check-body">
+            <div class="check-head">
+              <span class="sec-badge">第 4 项</span>
+              <strong>急救措施</strong>
+              <span class="en-sub">First-Aid Measures</span>
+            </div>
+            <p>分列吸入、皮肤、眼睛、食入四类暴露途径急救与就医指引</p>
+          </div>
+        </label>
+        <label class="check-card">
+          <input type="checkbox" class="audit-cb" data-sec="5">
+          <div class="check-body">
+            <div class="check-head">
+              <span class="sec-badge">第 5 项</span>
+              <strong>消防措施</strong>
+              <span class="en-sub">Fire-Fighting Measures</span>
+            </div>
+            <p>列明适用与禁用灭火剂（如遇水反应物禁用水）、有害燃烧产物及防护装备</p>
+          </div>
+        </label>
+        <label class="check-card">
+          <input type="checkbox" class="audit-cb" data-sec="6">
+          <div class="check-body">
+            <div class="check-head">
+              <span class="sec-badge">第 6 项</span>
+              <strong>泄漏应急处理</strong>
+              <span class="en-sub">Accidental Release Measures</span>
+            </div>
+            <p>涵盖人员防护、防止排入下水道/水体的环保措施及围堰吸附清理方案</p>
+          </div>
+        </label>
+        <label class="check-card">
+          <input type="checkbox" class="audit-cb" data-sec="7">
+          <div class="check-body">
+            <div class="check-head">
+              <span class="sec-badge">第 7 项</span>
+              <strong>操作处置与储存</strong>
+              <span class="en-sub">Handling and Storage</span>
+            </div>
+            <p>明确通风防静电规程、库房温控、禁忌混存物及包装材质要求</p>
+          </div>
+        </label>
+        <label class="check-card">
+          <input type="checkbox" class="audit-cb" data-sec="8">
+          <div class="check-body">
+            <div class="check-head">
+              <span class="sec-badge">第 8 项</span>
+              <strong>接触控制和个体防护</strong>
+              <span class="en-sub">Exposure Controls / Personal Protection</span>
+            </div>
+            <p>列明职业接触限值（OELs/PC-TWA/TLV）、工程控制与PPE规格</p>
+          </div>
+        </label>
+        <label class="check-card">
+          <input type="checkbox" class="audit-cb" data-sec="9">
+          <div class="check-body">
+            <div class="check-head">
+              <span class="sec-badge">第 9 项</span>
+              <strong>理化特性</strong>
+              <span class="en-sub">Physical and Chemical Properties</span>
+            </div>
+            <p>关键审单点：闭杯闪点、初沸点、pH值、蒸气压与密度（须与第2/14项闭环）</p>
+          </div>
+        </label>
+        <label class="check-card">
+          <input type="checkbox" class="audit-cb" data-sec="10">
+          <div class="check-body">
+            <div class="check-head">
+              <span class="sec-badge">第 10 项</span>
+              <strong>稳定性和反应性</strong>
+              <span class="en-sub">Stability and Reactivity</span>
+            </div>
+            <p>常温常压化学稳定性、应避免条件（热/静电/撞击）、禁配物及分解产物</p>
+          </div>
+        </label>
+        <label class="check-card">
+          <input type="checkbox" class="audit-cb" data-sec="11">
+          <div class="check-body">
+            <div class="check-head">
+              <span class="sec-badge">第 11 项</span>
+              <strong>毒理学信息</strong>
+              <span class="en-sub">Toxicological Information</span>
+            </div>
+            <p>提供急性毒性（LD50/LC50）、皮肤眼刺激腐蚀、致敏及CMR数据</p>
+          </div>
+        </label>
+        <label class="check-card">
+          <input type="checkbox" class="audit-cb" data-sec="12">
+          <div class="check-body">
+            <div class="check-head">
+              <span class="sec-badge">第 12 项</span>
+              <strong>生态学信息</strong>
+              <span class="en-sub">Ecological Information</span>
+            </div>
+            <p>鱼类/溞类/藻类急性与慢性水生毒性、降解性、生物富集性（关联海洋污染物判定）</p>
+          </div>
+        </label>
+        <label class="check-card">
+          <input type="checkbox" class="audit-cb" data-sec="13">
+          <div class="check-body">
+            <div class="check-head">
+              <span class="sec-badge">第 13 项</span>
+              <strong>废弃处置</strong>
+              <span class="en-sub">Disposal Considerations</span>
+            </div>
+            <p>残余化学品与受污染包装容器须按危废法规委托资质单位处置</p>
+          </div>
+        </label>
+        <label class="check-card">
+          <input type="checkbox" class="audit-cb" data-sec="14">
+          <div class="check-body">
+            <div class="check-head">
+              <span class="sec-badge">第 14 项</span>
+              <strong>运输信息</strong>
+              <span class="en-sub">Transport Information</span>
+            </div>
+            <p>海空运核心：四位UN编号、正确运输名称(PSN)、Class类别、包装类别(PG I/II/III)及海洋污染物</p>
+          </div>
+        </label>
+        <label class="check-card">
+          <input type="checkbox" class="audit-cb" data-sec="15">
+          <div class="check-body">
+            <div class="check-head">
+              <span class="sec-badge">第 15 项</span>
+              <strong>法规信息</strong>
+              <span class="en-sub">Regulatory Information</span>
+            </div>
+            <p>核查中国危化品目录、欧盟REACH/CLP、美国TSCA/OSHA、日韩名录监管状态</p>
+          </div>
+        </label>
+        <label class="check-card">
+          <input type="checkbox" class="audit-cb" data-sec="16">
+          <div class="check-body">
+            <div class="check-head">
+              <span class="sec-badge">第 16 项</span>
+              <strong>其他信息</strong>
+              <span class="en-sub">Other Information</span>
+            </div>
+            <p>核对编制与最新修订日期（船司/货代通常要求3年内有效版本）及标准16项完整性</p>
+          </div>
+        </label>
+      </div>
+    </section>
+
+    <section class="panel" aria-labelledby="top-chem-heading">
+      <h2 id="top-chem-heading">3. 常见出口基础溶剂与危化品 MSDS 快速通道</h2>
+      <p class="sub">以下为外贸订舱与环评原辅料核查高频检索物质，全部 3,475+ 化学品分页索引可浏览 <a href="https://ghs-msds.cn/msds-directory/" target="_blank" rel="noopener" style="color:var(--accent);font-weight:600;">化学品 MSDS 完整目录</a>：</p>
+      <div id="chemGrid" class="chem-grid"></div>
+    </section>
+
+    <section class="panel" aria-labelledby="guides-heading">
+      <h2 id="guides-heading">4. 出口法规与多语种 SDS 合规实务指南</h2>
+      <div class="guide-list">
+        <a class="guide-card" href="https://ghs-msds.cn/msds-knowledge/ghs-classification-and-labeling/" target="_blank" rel="noopener">
+          <h3>GHS 分类与 9 大象形图详解 →</h3>
+          <p>梳理物理、健康与环境三大危害分类逻辑、信号词及安全标签六要素一致性要求。</p>
+        </a>
+        <a class="guide-card" href="https://ghs-msds.cn/msds-knowledge/msds-for-export-products/" target="_blank" rel="noopener">
+          <h3>出口产品 MSDS 船司与海关审核要点 →</h3>
+          <p>解析闭杯闪点、UN 编号、组分 100% 配比及三年修订周期等常见订舱退单红线。</p>
+        </a>
+        <a class="guide-card" href="https://ghs-msds.cn/msds-knowledge/sds-vs-msds/" target="_blank" rel="noopener">
+          <h3>SDS 与 MSDS 的法规演变与格式差异 →</h3>
+          <p>讲清为何欧美日韩清关必须采用联合国 GHS 标准 16 项固定顺序而非旧版 8 项表。</p>
+        </a>
+        <a class="guide-card" href="https://ghs-msds.cn/sds-authoring/" target="_blank" rel="noopener">
+          <h3>多语言合规 SDS 专业编制与换版服务 →</h3>
+          <p>针对多组分混合物产品，按欧盟 CLP/REACH、美国 OSHA、中国 GB 等 40 种语言定制合规文件。</p>
+        </a>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="wrap">
+      开源合规辅助页面 · 数据与法规支持：<a href="https://ghs-msds.cn/" target="_blank" rel="noopener">MSDSS® 化学品安全数据服务平台（ghs-msds.cn）</a>
+    </div>
+  </footer>
+
+  <script>
+    const TOP_CHEMS = [{"cas": "64-17-5", "cn": "乙醇（无水）", "en": "alcohol anhydrous", "url": "https://ghs-msds.cn/msds/alcohol-anhydrous-cas-64-17-5"}, {"cas": "67-56-1", "cn": "甲醇", "en": "methanol", "url": "https://ghs-msds.cn/msds/moh-cas-67-56-1"}, {"cas": "67-64-1", "cn": "丙酮", "en": "acetone", "url": "https://ghs-msds.cn/msds/aceton-cas-67-64-1"}, {"cas": "67-63-0", "cn": "2-丙醇", "en": "2-propanol", "url": "https://ghs-msds.cn/msds/iris-cas-67-63-0"}, {"cas": "75-09-2", "cn": "二氯甲烷", "en": "dichloromethane", "url": "https://ghs-msds.cn/msds/nevolin-cas-75-09-2"}, {"cas": "68-12-2", "cn": "N,N-二甲基甲酰胺", "en": "N,N-dimethylformamide", "url": "https://ghs-msds.cn/msds/dmf-cas-68-12-2"}, {"cas": "108-88-3", "cn": "甲苯", "en": "toluene", "url": "https://ghs-msds.cn/msds/phme-cas-108-88-3"}, {"cas": "1330-20-7", "cn": "二甲苯异构体混合物", "en": "xylene isomers mixture", "url": "https://ghs-msds.cn/msds/xylene-isomers-mixture-cas-1330-20-7"}, {"cas": "141-78-6", "cn": "乙酸乙酯", "en": "ethyl acetate", "url": "https://ghs-msds.cn/msds/etoac-cas-141-78-6"}, {"cas": "123-86-4", "cn": "乙酸正丁酯", "en": "n-butyl acetate", "url": "https://ghs-msds.cn/msds/acobu-cas-123-86-4"}, {"cas": "78-93-3", "cn": "2-丁酮", "en": "2-butanone", "url": "https://ghs-msds.cn/msds/mek-cas-78-93-3"}, {"cas": "108-94-1", "cn": "环己酮", "en": "cyclohexanone", "url": "https://ghs-msds.cn/msds/cyh-cas-108-94-1"}, {"cas": "110-54-3", "cn": "正己烷", "en": "n-hexane", "url": "https://ghs-msds.cn/msds/hexh-cas-110-54-3"}, {"cas": "107-06-2", "cn": "1,2-二氯乙烷", "en": "1,2-dichloroethane", "url": "https://ghs-msds.cn/msds/dce-cas-107-06-2"}, {"cas": "100-42-5", "cn": "苯乙烯（稳定的）", "en": "styrene,stabilized", "url": "https://ghs-msds.cn/msds/styrene-stabilized-cas-100-42-5"}, {"cas": "100-41-4", "cn": "乙苯", "en": "ethylbenzene", "url": "https://ghs-msds.cn/msds/pyj-cas-100-41-4"}, {"cas": "108-10-1", "cn": "4-甲基-2-戊酮", "en": "4-methylpentan-2-one", "url": "https://ghs-msds.cn/msds/mik-cas-108-10-1"}, {"cas": "1634-04-4", "cn": "甲基叔丁基醚", "en": "tert-butyl methyl ether", "url": "https://ghs-msds.cn/msds/mtbe-cas-1634-04-4"}, {"cas": "109-99-9", "cn": "四氢呋喃", "en": "tetrahydrofuran", "url": "https://ghs-msds.cn/msds/thf-cas-109-99-9"}, {"cas": "75-05-8", "cn": "乙腈", "en": "acetonitrile", "url": "https://ghs-msds.cn/msds/ccn-cas-75-05-8"}, {"cas": "111-76-2", "cn": "2-丁氧基乙醇", "en": "2-butoxyethanol", "url": "https://ghs-msds.cn/msds/bucs-cas-111-76-2"}, {"cas": "107-21-1", "cn": "乙二醇", "en": "ethanediol", "url": "https://ghs-msds.cn/msds/peg-cas-107-21-1"}, {"cas": "64-19-7", "cn": "乙酸（含量>80%）", "en": "acetic acid (more than 80%)", "url": "https://ghs-msds.cn/msds/acetic-acid-more-than-80-cas-64-19-7"}, {"cas": "64-18-6", "cn": "甲酸", "en": "methane acid", "url": "https://ghs-msds.cn/msds/add-f-cas-64-18-6"}];
+    const chemMap = new Map(TOP_CHEMS.map(c => [c.cas, c]));
+
+    const grid = document.getElementById("chemGrid");
+    TOP_CHEMS.forEach(item => {
+      const a = document.createElement("a");
+      a.className = "chem-item";
+      a.href = item.url;
+      a.target = "_blank";
+      a.rel = "noopener";
+      a.innerHTML = `<strong>${item.cn}</strong><span>CAS: ${item.cas} · ${item.en}</span>`;
+      grid.appendChild(a);
+    });
+
+    function checkCas(raw) {
+      const cleaned = (raw || "").trim().replace(/[\u2010-\u2014\u2212\uff0d]/g, "-");
+      const m = cleaned.match(/^(\d{2,7})-(\d{2})-(\d)$/);
+      if (!m) return { ok: false, msg: "格式不合法：标准 CAS 号应为 2~7位数字 - 2位数字 - 1位校验码（例如 64-17-5）。" };
+      const p1 = m[1].replace(/^0+/, "") || "0";
+      if (p1.length < 2) return { ok: false, msg: "第一段有效数字至少为 2 位。" };
+      const p2 = m[2];
+      const got = parseInt(m[3], 10);
+      const digits = (p1 + p2).split("").reverse();
+      let sum = 0;
+      digits.forEach((d, idx) => { sum += parseInt(d, 10) * (idx + 1); });
+      const expected = sum % 10;
+      const norm = `${p1}-${p2}-${got}`;
+      if (got !== expected) {
+        return {
+          ok: false,
+          msg: `校验未通过：输入的 ${norm} 最后一位校验码为 ${got}，但按官方公式计算应为 ${expected}（正确写法可能为 ${p1}-${p2}-${expected}），请核对原料表是否手敲有误！`
+        };
+      }
+      const hit = chemMap.get(norm);
+      const url = hit ? hit.url : `https://ghs-msds.cn/msds-search/?q=${encodeURIComponent(norm)}`;
+      const label = hit ? `查看《${hit.cn}（${norm}）》参考 MSDS/SDS` : `在 MSDSS® 检索 CAS ${norm} 的安全技术说明书`;
+      return {
+        ok: true,
+        norm,
+        url,
+        label,
+        hit
+      };
+    }
+
+    const inputEl = document.getElementById("casInput");
+    const resEl = document.getElementById("casResult");
+    function runValidate() {
+      const r = checkCas(inputEl.value);
+      if (!r.ok) {
+        resEl.className = "cas-result invalid";
+        resEl.textContent = "✗ " + r.msg;
+      } else {
+        resEl.className = "cas-result valid";
+        resEl.innerHTML = `✓ CAS 登录号 <strong>${r.norm}</strong> 校验码验证通过！ → <a href="${r.url}" target="_blank" rel="noopener">${r.label} ↗</a>`;
+      }
+    }
+    document.getElementById("casBtn").addEventListener("click", runValidate);
+    inputEl.addEventListener("keydown", e => { if (e.key === "Enter") runValidate(); });
+    document.querySelectorAll(".chip").forEach(btn => {
+      btn.addEventListener("click", () => {
+        inputEl.value = btn.dataset.cas;
+        runValidate();
+      });
+    });
+
+    const cbs = Array.from(document.querySelectorAll(".audit-cb"));
+    const pText = document.getElementById("progressText");
+    const pFill = document.getElementById("progressFill");
+    function syncProgress() {
+      const done = cbs.filter(c => c.checked).length;
+      const pct = Math.round((done / cbs.length) * 100);
+      pText.textContent = `已核对 ${done} / ${cbs.length} 项（${pct}%）`;
+      pFill.style.width = `${pct}%`;
+      cbs.forEach(c => c.closest(".check-card").classList.toggle("checked", c.checked));
+    }
+    cbs.forEach(c => c.addEventListener("change", syncProgress));
+    document.getElementById("resetChecklist").addEventListener("click", () => {
+      cbs.forEach(c => { c.checked = false; });
+      syncProgress();
+    });
+  </script>
+</body>
+</html>
